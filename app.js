@@ -154,6 +154,29 @@ function setupSlot(slot, i) {
             if (first) first.click();
         }
     });
+
+    function startBattle() {
+        matchOver = false;
+        $("#picker").hidden = true;
+        $("#arena").hidden = false;
+        $("#result").hidden = true;
+        $("#log").textContent = "Pick a move to attack.";
+
+        const wrap = $(".sides");
+        wrap.innerHTML = "";
+        arenaSides = fighters.map((f, i) => {
+            const side = buildSide(f, i);
+            updateHp(side, f);
+            $(".moves", side).addEventListener("click", e => {
+                const k = e.target.dataset.move;
+                if (k !== undefined) attack(i, Number(k));
+            });
+            wrap.appendChild(side);
+            return side;
+        });
+    }
+
+
 }
 
 
