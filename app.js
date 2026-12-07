@@ -66,6 +66,30 @@ function showPreview(slot, f) {
         : "";
 }
 
+function buildSide(f, i) {
+    const side = document.createElement("div");
+    side.className = "col-md-6 side";
+    side.innerHTML = `
+    <div class="card h-100 text-center"><div class="card-body">
+      <img class="sprite" src="${f.sprite}" alt="${f.name}">
+      <h3 class="h4 mt-2">${pretty(f.name)}</h3>
+      <div class="progress" role="progressbar" style="height: 16px"><div class="progress-bar fill"></div></div>
+      <p class="hp fw-semibold my-2"></p>
+      <div class="moves row row-cols-2 g-2">
+        ${f.moves.map((m, k) => `<div class="col"><button class="btn btn-dark w-100 text-capitalize" data-move="${k}">${m}</button></div>`).join("")}
+      </div>
+    </div></div>`;
+    return side;
+}
+
+function updateHp(side, f) {
+    const pct = (f.hp / f.maxHp) * 100;
+    const fill = $(".fill", side);
+    fill.style.width = pct + "%";
+    fill.className = "progress-bar fill " + (pct > 50 ? "bg-success" : pct > 20 ? "bg-warning" : "bg-danger");
+    $(".hp", side).textContent = `${f.hp} / ${f.maxHp}`;
+}
+
 
 /* ---------- state + wiring ---------- */
 
