@@ -26,6 +26,18 @@ async function findMatches(text) {
     return [...starts, ...inside].slice(0, 8);
 }
 
+async function getFighter(nameOrId) {
+    const d = await getJSON(`${API}/pokemon/${nameOrId}`);
+    const moves = d.moves.map(m => m.move.name.replace(/-/g, " "))
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 4);
+    while (moves.length < 4) moves.push("struggle"); // a few Pokémon know fewer than 4
+
+    const hp = d.stats.find(s => s.stat.name === "hp").base_stat;
+    const art = d.sprites.other?.["official-artwork"]?.front_default;
+    return { name: d.name, sprite: art || d.sprites.front_default, maxHp: hp, hp, moves };
+}
+
 
 /* ---------- rendering ---------- */
 
@@ -46,6 +58,12 @@ function showSuggestions(slot, names, onPick) {
         btn.addEventListener("click", () => onPick(n));
         list.appendChild(btn);
     });
+}
+
+function showPreview(slot, f) {
+    $(".preview", slot).innerHTML = f
+        ? `<img src="${f.sprite}" alt="${f.name}"><strong>${pretty(f.name)}</strong><span class="text-secondary">HP ${f.maxHp}</span>`
+        : "";
 }
 
 
