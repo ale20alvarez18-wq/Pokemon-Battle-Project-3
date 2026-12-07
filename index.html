@@ -51,8 +51,19 @@
             <button id="start" class="btn btn-danger btn-lg d-block mx-auto mt-4 px-5" disabled>Start battle</button>
         </section>
 
+        <!-- battle -->
+        <section id="arena" hidden>
+            <div class="sides row g-4"></div>
+            <p id="log" class="text-center fw-semibold mt-4" aria-live="polite">Pick a move to attack.</p>
+            <div id="result" class="text-center mt-3" hidden>
+                <h2 class="h3"></h2>
+                <button id="again" class="btn btn-danger btn-lg mt-2 px-5">Play again</button>
+            </div>
+        </section>
+    </main>
 
-        <script src="app.js"></script>
+
+    <script src="app.js"></script>
 </body>
 
 </html>
