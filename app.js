@@ -27,5 +27,92 @@ async function findMatches(text) {
 }
 
 
+/* ---------- rendering ---------- */
+
+const pretty = s => s.replace(/(^|-)\w/g, c => c.toUpperCase()).replace(/-/g, " ");
+
+function showStatus(slot, msg) {
+    $(".status", slot).textContent = msg;
+}
+
+function showSuggestions(slot, names, onPick) {
+    const list = $(".suggestions", slot);
+    list.innerHTML = "";
+    names.forEach(n => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "list-group-item list-group-item-action";
+        btn.textContent = pretty(n);
+        btn.addEventListener("click", () => onPick(n));
+        list.appendChild(btn);
+    });
+}
+
+
+/* ---------- state + wiring ---------- */
+
+const slots = [...document.querySelectorAll(".slot")];
+const fighters = [null, null];
+const searchTicket = [0, 0]; // lets us ignore responses that arrive late
+let arenaSides = [];
+let matchOver = false;
+
+function setupSlot(slot, i) {
+    const input = $("input", slot);
+    let timer;
+
+    async function runSearch(text) {
+        const ticket = ++searchTicket[i];
+        showStatus(slot, "Searching...");
+        try {
+            const matches = await findMatches(text);
+            if (ticket !== searchTicket[i]) return;
+            showSuggestions(slot, matches, choose);
+            showStatus(slot, matches.length ? "" : `No Pokémon found for "${text}".`);
+        } catch (err) {
+            if (ticket === searchTicket[i]) showStatus(slot, "Couldn't reach PokéAPI. Check your connection and try again.");
+        }
+    }
+
+    async function choose(name) {
+        const ticket = ++searchTicket[i];
+        showSuggestions(slot, [], choose);
+        showStatus(slot, `Loading ${name}...`);
+        try {
+            const f = await getFighter(name);
+            if (ticket !== searchTicket[i]) return;
+            fighters[i] = f;
+            input.value = pretty(f.name);
+            showStatus(slot, "");
+            showPreview(slot, f);
+        } catch (err) {
+            if (ticket !== searchTicket[i]) return;
+            fighters[i] = null;
+            showPreview(slot, null);
+            showStatus(slot, `Couldn't load "${name}". Try another one.`);
+        }
+        $("#start").disabled = !(fighters[0] && fighters[1]);
+    }
+
+    input.addEventListener("input", () => {
+        clearTimeout(timer);
+        const text = input.value.trim();
+        searchTicket[i]++;
+        if (!text) {
+            showSuggestions(slot, [], choose);
+            showStatus(slot, "");
+            return;
+        }
+        timer = setTimeout(() => runSearch(text), 350); // wait for a pause in typing
+    });
+
+    input.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+            const first = $(".suggestions button", slot);
+            if (first) first.click();
+        }
+    });
+}
+
 
 getAllNames().catch(() => { }); // warm the cache; searches retry on their own if this fails
