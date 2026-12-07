@@ -174,6 +174,28 @@ function setupSlot(slot, i) {
             wrap.appendChild(side);
             return side;
         });
+
+        function attack(attackerIdx, moveIdx) {
+            if (matchOver) return;
+            const attacker = fighters[attackerIdx];
+            const targetIdx = 1 - attackerIdx;
+            const target = fighters[targetIdx];
+
+            const dmg = 8 + Math.floor(Math.random() * 28); // 8 to 35
+            target.hp = Math.max(0, target.hp - dmg);
+            updateHp(arenaSides[targetIdx], target);
+            $("#log").textContent = `${pretty(attacker.name)} used ${attacker.moves[moveIdx]} and hit ${pretty(target.name)} for ${dmg}.`;
+
+            if (target.hp === 0) endMatch(attacker, target);
+        }
+
+        function endMatch(winner, loser) {
+            matchOver = true;
+            document.querySelectorAll(".moves button").forEach(b => (b.disabled = true));
+            arenaSides[fighters.indexOf(loser)].classList.add("fainted");
+            $("#result h2").textContent = `${pretty(winner.name)} wins! ${pretty(loser.name)} fainted.`;
+            $("#result").hidden = false;
+        }
     }
 
 
