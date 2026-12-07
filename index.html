@@ -9,10 +9,50 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="bg-body-tertiary">
+    <nav class="navbar bg-danger border-bottom border-dark border-5 mb-4">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1 text-white fw-bold">Pokémon Arena</span>
+        </div>
+    </nav>
+
+    <main class="container pb-5" style="max-width: 900px">
+        <!-- picker -->
+        <section id="picker">
+            <p class="text-secondary">Pick two fighters. Type a name or a Pokédex number.</p>
+            <div class="row g-4">
+                <div class="col-md-6 slot">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <label class="form-label fw-semibold w-100">Fighter 1
+                                <input type="text" class="form-control mt-1" placeholder="e.g. charizard"
+                                    autocomplete="off">
+                            </label>
+                            <div class="suggestions list-group mt-2"></div>
+                            <p class="status text-secondary small mt-2 mb-0"></p>
+                            <div class="preview d-flex flex-column align-items-center"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 slot">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <label class="form-label fw-semibold w-100">Fighter 2
+                                <input type="text" class="form-control mt-1" placeholder="e.g. blastoise"
+                                    autocomplete="off">
+                            </label>
+                            <div class="suggestions list-group mt-2"></div>
+                            <p class="status text-secondary small mt-2 mb-0"></p>
+                            <div class="preview d-flex flex-column align-items-center"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button id="start" class="btn btn-danger btn-lg d-block mx-auto mt-4 px-5" disabled>Start battle</button>
+        </section>
 
 
-    <script src="app.js"></script>
+        <script src="app.js"></script>
 </body>
 
 </html>
