@@ -4,3 +4,30 @@
     height: 140px;
     object-fit: contain;
 }
+
+.sprite {
+    width: 200px;
+    height: 200px;
+    object-fit: contain;
+    transition: opacity 0.4s, filter 0.4s;
+}
+
+.sides .side:first-child .sprite {
+    transform: scaleX(-1);
+}
+
+/* face each other */
+.fainted .sprite {
+    opacity: 0.25;
+    filter: grayscale(1);
+}
+
+.fill {
+    transition: width 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
