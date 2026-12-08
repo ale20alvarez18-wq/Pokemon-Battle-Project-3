@@ -155,51 +155,69 @@ function setupSlot(slot, i) {
         }
     });
 
-    function startBattle() {
-        matchOver = false;
-        $("#picker").hidden = true;
-        $("#arena").hidden = false;
-        $("#result").hidden = true;
-        $("#log").textContent = "Pick a move to attack.";
-
-        const wrap = $(".sides");
-        wrap.innerHTML = "";
-        arenaSides = fighters.map((f, i) => {
-            const side = buildSide(f, i);
-            updateHp(side, f);
-            $(".moves", side).addEventListener("click", e => {
-                const k = e.target.dataset.move;
-                if (k !== undefined) attack(i, Number(k));
-            });
-            wrap.appendChild(side);
-            return side;
-        });
-
-        function attack(attackerIdx, moveIdx) {
-            if (matchOver) return;
-            const attacker = fighters[attackerIdx];
-            const targetIdx = 1 - attackerIdx;
-            const target = fighters[targetIdx];
-
-            const dmg = 8 + Math.floor(Math.random() * 28); // 8 to 35
-            target.hp = Math.max(0, target.hp - dmg);
-            updateHp(arenaSides[targetIdx], target);
-            $("#log").textContent = `${pretty(attacker.name)} used ${attacker.moves[moveIdx]} and hit ${pretty(target.name)} for ${dmg}.`;
-
-            if (target.hp === 0) endMatch(attacker, target);
-        }
-
-        function endMatch(winner, loser) {
-            matchOver = true;
-            document.querySelectorAll(".moves button").forEach(b => (b.disabled = true));
-            arenaSides[fighters.indexOf(loser)].classList.add("fainted");
-            $("#result h2").textContent = `${pretty(winner.name)} wins! ${pretty(loser.name)} fainted.`;
-            $("#result").hidden = false;
-        }
-    }
-
-
 }
 
 
+function startBattle() {
+    matchOver = false;
+    $("#picker").hidden = true;
+    $("#arena").hidden = false;
+    $("#result").hidden = true;
+    $("#log").textContent = "Pick a move to attack.";
+
+    const wrap = $(".sides");
+    wrap.innerHTML = "";
+    arenaSides = fighters.map((f, i) => {
+        const side = buildSide(f, i);
+        updateHp(side, f);
+        $(".moves", side).addEventListener("click", e => {
+            const k = e.target.dataset.move;
+            if (k !== undefined) attack(i, Number(k));
+        });
+        wrap.appendChild(side);
+        return side;
+    });
+
+}
+
+function attack(attackerIdx, moveIdx) {
+    if (matchOver) return;
+    const attacker = fighters[attackerIdx];
+    const targetIdx = 1 - attackerIdx;
+    const target = fighters[targetIdx];
+
+    const dmg = 8 + Math.floor(Math.random() * 28); // 8 to 35
+    target.hp = Math.max(0, target.hp - dmg);
+    updateHp(arenaSides[targetIdx], target);
+    $("#log").textContent = `${pretty(attacker.name)} used ${attacker.moves[moveIdx]} and hit ${pretty(target.name)} for ${dmg}.`;
+
+    if (target.hp === 0) endMatch(attacker, target);
+}
+
+function endMatch(winner, loser) {
+    matchOver = true;
+    document.querySelectorAll(".moves button").forEach(b => (b.disabled = true));
+    arenaSides[fighters.indexOf(loser)].classList.add("fainted");
+    $("#result h2").textContent = `${pretty(winner.name)} wins! ${pretty(loser.name)} fainted.`;
+    $("#result").hidden = false;
+}
+
+
+function resetToPicker() {
+    fighters[0] = fighters[1] = null;
+    slots.forEach((slot, i) => {
+        searchTicket[i]++;
+        $("input", slot).value = "";
+        showSuggestions(slot, [], null);
+        showStatus(slot, "");
+        showPreview(slot, null);
+    });
+    $("#start").disabled = true;
+    $("#arena").hidden = true;
+    $("#picker").hidden = false;
+}
+
+slots.forEach(setupSlot);
+$("#start").addEventListener("click", startBattle);
+$("#again").addEventListener("click", resetToPicker);
 getAllNames().catch(() => { }); // warm the cache; searches retry on their own if this fails
